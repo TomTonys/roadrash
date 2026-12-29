@@ -16,7 +16,7 @@
 2. 或者起一个本地静态服务：
 
    ```bash
-   python3.13 -m http.server 8000 --directory /workspace/roadrash
+   python3.13 -m http.server 8000   # 在本仓库根目录执行（含 index.html 的那层）
    ```
 
    然后浏览器打开 <http://127.0.0.1:8000/>。
@@ -220,7 +220,7 @@
 在仓库根目录执行：
 
 ```bash
-cd /workspace/roadrash
+cd roadrash   # 或直接在你克隆下来的仓库根目录
 node --test          # 30 个用例，自动发现 tests/*.test.js（Node 24）
 node --check js/*.js # 12 个实现文件语法检查
 ```
