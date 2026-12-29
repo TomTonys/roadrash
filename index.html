@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>暴力摩托</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage" data-scene="title">
+  <canvas id="game" width="1280" height="720"></canvas>
+  <div id="hud">
+    <div class="hud-item" id="hud-pos"><span class="hud-label">名次</span><span class="hud-value">8/8</span></div>
+    <div class="hud-item" id="hud-time"><span class="hud-label">时间</span><span class="hud-value">00:00.0</span></div>
+    <div class="hud-item" id="hud-hp">
+      <span class="hud-label">耐久</span>
+      <span class="hpbar"><span id="hud-hp-fill"></span></span>
+      <span id="hud-hp-num">100/100</span>
+    </div>
+    <div class="hud-item" id="hud-money"><span class="hud-label">金钱</span><span class="hud-value">$300</span></div>
+    <div class="hud-item" id="hud-siren" hidden><span class="siren-txt">▲ 警笛 追捕中</span></div>
+    <div class="hud-item" id="hud-heat" hidden><span class="hud-label">通缉</span><span class="heat-dots"></span></div>
+    <div class="hud-item" id="hud-speed"><span class="hud-label">速度</span><span class="hud-value">0</span><span class="hud-unit">km/h</span></div>
+  </div>
+  <div id="countdown" hidden>3</div>
+  <div id="toast"></div>
+  <div class="overlay overlay--clear" id="scene-title" hidden>
+    <div id="title-money">金币 $300</div>
+    <div class="logo">暴力摩托</div>
+    <div class="subtitle">ROAD RASH · 16-BIT STREET RACING</div>
+    <div class="menu-col">
+      <button class="btn btn--primary" type="button" data-action="title:start">开始生涯</button>
+      <button class="btn" type="button" data-action="title:garage">车库商店</button>
+      <button class="btn" id="mute-btn" type="button" data-action="mute:toggle">静音：关</button>
+      <button class="btn" type="button" data-action="reset:save">重置存档</button>
+    </div>
+    <div id="reset-confirm" hidden>再次点击确认重置</div>
+    <div class="footnote">W/↑ 油门 · S/↓ 刹车 · A/D 转向 · J/K 出拳 · L 踢 · P 暂停</div>
+  </div>
+  <div class="overlay" id="scene-select" hidden>
+    <div class="panel" id="select-panel">
+      <div class="panel-head">
+        <div class="panel-title">选择赛道</div>
+        <div class="panel-money" id="select-money">金币 $300</div>
+      </div>
+      <div id="track-cards"></div>
+      <div class="panel-foot foot-row">
+        <button class="btn btn--primary" id="btn-start" type="button" data-action="select:start" data-arg="coast">开赛</button>
+        <button class="btn" type="button" data-action="select:garage">车库</button>
+        <button class="btn" type="button" data-action="select:back">返回</button>
+      </div>
+    </div>
+  </div>
+  <div class="overlay" id="scene-garage" hidden>
+    <div class="panel" id="garage-panel">
+      <div class="panel-head">
+        <div class="panel-title">车库</div>
+        <div class="panel-money" id="garage-money">金币 $300</div>
+      </div>
+      <div id="shop-rows"></div>
+      <div class="panel-foot foot-row foot-row--split">
+        <button class="btn" type="button" data-action="garage:back">返回</button>
+        <div class="foot-hint">金币不足时按钮置灰</div>
+      </div>
+    </div>
+  </div>
+  <div class="overlay" id="scene-result" hidden>
+    <div class="panel" id="result-panel">
+      <div id="result-body"></div>
+      <div class="panel-foot foot-row">
+        <button class="btn btn--primary" type="button" data-action="result:again">再来一场</button>
+        <button class="btn" type="button" data-action="result:garage">车库</button>
+        <button class="btn" type="button" data-action="result:select">选赛道</button>
+      </div>
+    </div>
+  </div>
+  <div class="overlay overlay--dim" id="scene-pause" hidden>
+    <div class="panel" id="pause-panel">
+      <div class="pause-title">暂停</div>
+      <button class="btn btn--primary" type="button" data-action="pause:resume">继续</button>
+      <button class="btn" type="button" data-action="pause:restart">重新开始</button>
+      <button class="btn" type="button" data-action="pause:quit">退出赛道</button>
+      <div class="pause-hint">P / Esc 继续</div>
+    </div>
+  </div>
+  <div id="touch">
+    <button class="touch-btn" type="button" data-act="left">◀</button>
+    <button class="touch-btn" type="button" data-act="right">▶</button>
+    <button class="touch-btn" type="button" data-act="brake">刹</button>
+    <button class="touch-btn" type="button" data-act="gas">油</button>
+    <button class="touch-btn" type="button" data-act="punchL">左拳</button>
+    <button class="touch-btn" type="button" data-act="kick">踢</button>
+    <button class="touch-btn" type="button" data-act="punchR">右拳</button>
+    <button class="touch-btn" type="button" data-act="pause">Ⅱ</button>
+  </div>
+  <div id="diag" hidden></div>
+</div>
+<script src="js/util.js"></script>
+<script src="js/road.js"></script>
+<script src="js/save.js"></script>
+<script src="js/input.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/player.js"></script>
+<script src="js/world.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/race.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

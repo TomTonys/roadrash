@@ -1,0 +1,456 @@
+/* 《暴力摩托》静态高保真原型 — 样式（照 UI_BASELINE.md §2/§3/§6/§7/§8 写）
+   禁止：渐变 / 毛玻璃 / 非 0 圆角 / 柔光阴影 / 外链资源 / 圆角胶囊 */
+
+:root{
+  --ink0:#0b0716; --ink1:#17111f; --ink2:#2c2338; --paper:#f5efdf;
+  --gold:#ffd23f; --red:#e63946; --blue:#3b7dd8; --green:#38b24a; --orange:#f28c28;
+  --purple:#8e44ad; --cyan:#57d6e6;
+  --roadA:#45454f; --roadB:#3a3a43; --rumbleA:#d24a3a; --rumbleB:#f0e7d2; --lane:#f0e7d2;
+  --grassA:#2f7a3e; --grassB:#276a35; --dirtA:#a4672f; --dirtB:#8a5526;
+  --nightA:#141a33; --nightB:#1c2441;
+  --policeBody:#f5efdf; --policeBlue:#1b3fa0; --policeLight:#ff2a2a;
+  --font: "Courier New", Courier, "Lucida Console", Menlo, Consolas, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", monospace;
+}
+
+*{ box-sizing:border-box; }
+html,body{
+  margin:0; padding:0; width:100%; height:100%;
+  background:var(--ink0); color:var(--paper);
+  overflow:hidden;
+  font-family:var(--font);
+  -webkit-font-smoothing:none;
+  font-variant-numeric:tabular-nums;
+  font-weight:700;
+}
+button{ font-family:var(--font); font-weight:700; }
+
+#stage{
+  position:fixed; left:0; top:0; width:100vw; height:100vh;
+  overflow:hidden;
+  background:var(--ink0);
+  font-family:var(--font);
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:none;
+}
+
+/* ---------- Canvas ---------- */
+#game{
+  position:absolute; left:0; top:0; width:100%; height:100%;
+  display:block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ---------- HUD（桌面 1280×720；单元逐个绝对定位，不用 flex 排版） ---------- */
+#hud{
+  position:absolute; left:0; right:0; top:0; height:56px;
+  background:var(--ink0);
+  border-bottom:3px solid var(--gold);
+  color:var(--paper);
+  display:none;
+  overflow:hidden;
+}
+#stage[data-scene="race"] #hud{ display:block; }
+
+.hud-item{ position:absolute; top:10px; height:36px; }
+#hud-pos   { left:16px;   width:90px;  }
+#hud-time  { left:116px;  width:128px; }
+#hud-hp    { left:254px;  width:240px; }
+#hud-money { left:504px;  width:130px; }
+#hud-siren { left:644px;  width:226px; }
+#hud-heat  { left:880px;  width:70px;  }
+#hud-speed { left:1104px; width:160px; }
+
+.hud-label{
+  display:block;
+  font-size:11px; line-height:12px;
+  letter-spacing:.12em;
+  color:var(--gold);
+  white-space:nowrap;
+  text-shadow:2px 2px 0 var(--ink0);
+}
+.hud-value{
+  display:block;
+  font-size:22px; line-height:22px;
+  color:var(--paper);
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+  text-shadow:3px 3px 0 var(--ink0);
+}
+.hud-unit{
+  font-size:11px; letter-spacing:.12em;
+  color:var(--paper);
+  white-space:nowrap;
+  text-shadow:2px 2px 0 var(--ink0);
+}
+#hud-pos .hud-value{ font-size:24px; line-height:24px; color:var(--gold); }
+#hud-time .hud-value{ font-size:22px; line-height:22px; }
+#hud-money .hud-value{ font-size:22px; line-height:22px; color:var(--gold); }
+
+/* 耐久单元：label 一行；条 + 数字 第二行 */
+#hud-hp .hpbar{
+  display:inline-block; vertical-align:middle;
+  position:relative; width:160px; height:14px;
+  background:var(--ink2);
+  border:2px solid var(--paper);
+  margin-right:6px;
+}
+#hud-hp-fill{
+  position:absolute; left:0; top:0; bottom:0;
+  width:62%;
+  background:var(--green);
+}
+#hud-hp-num{
+  display:inline-block; vertical-align:middle;
+  font-size:11px; letter-spacing:.04em;
+  color:var(--paper);
+  white-space:nowrap;
+  text-shadow:2px 2px 0 var(--ink0);
+}
+
+/* 警笛（闪烁：0.5s 周期，文字始终可读） */
+#hud-siren{ line-height:36px; }
+.siren-txt{
+  font-size:11px; letter-spacing:.12em; white-space:nowrap;
+  color:var(--red);
+  text-shadow:2px 2px 0 var(--ink0);
+  animation:siren-blink .5s step-end infinite;
+}
+@keyframes siren-blink{
+  0%{ opacity:1; }
+  50%{ opacity:.35; }
+  100%{ opacity:1; }
+}
+
+/* 通缉：label + 6×6 金点 */
+#hud-heat .heat-dots{ display:block; margin-top:6px; }
+.heat-dot{
+  display:inline-block; width:6px; height:6px;
+  background:var(--gold); margin-right:2px;
+}
+
+/* 速度：右对齐单行（label + 值 + 单位） */
+#hud-speed{ text-align:right; }
+#hud-speed .hud-label{ display:inline-block; vertical-align:baseline; margin-right:4px; }
+#hud-speed .hud-value{ display:inline; font-size:28px; line-height:28px; }
+#hud-speed .hud-unit{ display:inline; margin-left:4px; }
+
+/* 倒计时（原型 race 场景静态帧不显示） */
+#countdown{ display:none; }
+
+/* ---------- toast（组件样式占位） ---------- */
+#toast{
+  position:absolute; top:64px; left:50%; transform:translateX(-50%);
+  display:none;
+}
+#stage[data-scene="race"] #toast{ display:block; }
+.toast{
+  background:var(--ink0);
+  border:3px solid var(--gold);
+  color:var(--gold);
+  padding:6px 14px;
+  font-size:14px;
+  letter-spacing:.04em;
+  box-shadow:4px 4px 0 rgba(0,0,0,.5);
+  white-space:nowrap;
+}
+
+/* ---------- 覆盖层 / 面板 ---------- */
+.overlay{
+  position:absolute; left:0; top:0; right:0; bottom:0;
+  display:none;
+  align-items:center; justify-content:center;
+  background:rgba(11,7,22,.45);
+}
+.overlay--clear{ background:transparent; }
+#stage[data-scene="title"] #scene-title{ display:block; }
+#stage[data-scene="shop"] #scene-shop{ display:flex; }
+
+.panel{
+  background:rgba(11,7,22,.86);
+  border:3px solid var(--gold);
+  box-shadow:8px 8px 0 rgba(0,0,0,.5);
+  border-radius:0;
+  padding:20px 24px;
+  position:relative;
+}
+.panel-title{ font-size:32px; line-height:36px; letter-spacing:.04em; color:var(--gold); text-shadow:3px 3px 0 var(--ink0); }
+
+/* ---------- 按钮 ---------- */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:48px; padding:0 22px;
+  font:700 16px var(--font);
+  letter-spacing:.04em;
+  color:var(--paper);
+  background:var(--ink1);
+  border:3px solid var(--paper);
+  box-shadow:4px 4px 0 var(--ink0);
+  border-radius:0;
+  text-decoration:none;
+  text-align:center;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.btn--primary{ background:var(--gold); color:var(--ink0); border-color:var(--ink0); }
+.btn[disabled], .btn:disabled{ opacity:.45; box-shadow:none; transform:translate(4px,4px); cursor:default; }
+.btn.is-focus{ outline:3px solid var(--gold); outline-offset:2px; }
+
+/* ---------- 标题页 ---------- */
+#scene-title{ padding:0; }
+#title-money{
+  position:absolute; right:30px; top:20px;
+  font-size:18px; line-height:22px; letter-spacing:.04em;
+  color:var(--gold);
+  text-shadow:2px 2px 0 var(--ink0);
+  white-space:nowrap;
+}
+.logo{
+  position:absolute; left:0; right:0; top:128px;
+  text-align:center;
+  font-size:72px; line-height:80px;
+  letter-spacing:.04em;
+  color:var(--gold);
+  text-shadow:5px 5px 0 var(--ink0);
+  white-space:nowrap;
+}
+.subtitle{
+  position:absolute; left:0; right:0; top:230px;
+  text-align:center;
+  font-size:12px; line-height:16px;
+  letter-spacing:.18em;
+  color:var(--paper);
+  text-shadow:2px 2px 0 var(--ink0);
+  white-space:nowrap;
+}
+.menu-col{
+  position:absolute; left:50%; top:300px; transform:translateX(-50%);
+  width:300px;
+  display:flex; flex-direction:column; gap:10px;
+}
+.menu-col .btn{ width:100%; height:52px; min-height:52px; }
+.footnote{
+  position:absolute; left:0; right:0; top:660px;
+  text-align:center;
+  font-size:12px; line-height:18px;
+  letter-spacing:.12em;
+  color:var(--paper);
+  text-shadow:2px 2px 0 var(--ink0);
+  white-space:nowrap;
+}
+
+/* ---------- 车库（商店）页 ---------- */
+#garage-panel{ width:900px; height:580px; max-width:none; }
+.panel-head{
+  position:absolute; left:24px; right:24px; top:20px; height:40px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+#garage-money{
+  font-size:18px; line-height:22px; letter-spacing:.04em;
+  color:var(--gold); text-shadow:2px 2px 0 var(--ink0); white-space:nowrap;
+}
+#shop-rows{
+  position:absolute; left:24px; right:24px; top:77px;
+  display:flex; flex-direction:column; gap:10px;
+}
+.row{
+  height:76px;
+  background:var(--ink1);
+  border-left:4px solid var(--gold);
+  display:flex; align-items:center; gap:14px;
+  padding:0 14px;
+}
+.row-icon{
+  flex:0 0 48px; width:48px; height:48px;
+  background:var(--ink2);
+  color:var(--paper);
+  font-size:24px; line-height:48px; text-align:center;
+}
+.row-main{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:5px; }
+.row-line{ display:flex; align-items:center; gap:12px; }
+.row-name{ font-size:20px; line-height:22px; letter-spacing:.04em; color:var(--paper); white-space:nowrap; }
+.pips{ display:inline-flex; gap:4px; align-items:center; }
+.pip{ display:inline-block; width:14px; height:14px; background:var(--ink2); border:1px solid var(--paper); }
+.pip.is-on{ background:var(--gold); }
+.row-effect{ font-size:12px; line-height:15px; letter-spacing:.04em; color:var(--paper); white-space:nowrap; }
+.row-buy{
+  flex:0 0 150px; width:150px; height:44px; min-height:44px;
+  padding:0 8px; font-size:16px; white-space:nowrap;
+}
+.panel-foot{
+  position:absolute; left:24px; right:24px; bottom:20px; height:48px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.back-btn{ width:160px; height:48px; }
+.foot-hint{ font-size:12px; letter-spacing:.04em; color:var(--paper); white-space:nowrap; }
+
+/* ---------- 触控区（#touch 是按钮区盒子） ---------- */
+#touch{
+  position:absolute; left:0; right:0; bottom:14px;
+  display:none;
+  pointer-events:none;
+}
+.touch-btn{
+  position:absolute;
+  padding:0;
+  pointer-events:auto;
+  border-radius:0;
+  border:3px solid var(--paper);
+  background:rgba(23,17,31,.90);
+  color:var(--paper);
+  font-family:var(--font); font-weight:700;
+  box-shadow:3px 3px 0 var(--ink0);
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  line-height:1;
+}
+.touch-btn.is-down, .touch-btn:active{
+  background:var(--gold);
+  color:var(--ink0);
+  transform:translate(2px,2px);
+  box-shadow:1px 1px 0 var(--ink0);
+}
+.touch-btn[data-act="left"], .touch-btn[data-act="right"]{ font-size:22px; }
+.touch-btn[data-act="gas"], .touch-btn[data-act="brake"], .touch-btn[data-act="kick"]{ font-size:18px; }
+.touch-btn[data-act="punchL"], .touch-btn[data-act="punchR"]{ font-size:14px; }
+.touch-btn[data-act="pause"]{ font-size:20px; }
+
+/* ============ 竖屏（390×844 档）：HUD 两行 / 触控 8 键 ============ */
+@media (max-width:860px) and (orientation:portrait){
+  #hud{ height:88px; }
+  .hud-item{ top:6px; height:32px; }
+  #hud-pos   { left:10px;  width:64px;  }
+  #hud-hp    { left:80px;  width:150px; display:flex; align-items:center; gap:6px; }
+  #hud-money { left:236px; width:144px; }
+  #hud-time  { left:10px;  width:120px; top:46px; }
+  #hud-speed { left:136px; width:80px;  top:46px; text-align:left; }
+  #hud-heat  { left:226px; width:40px;  top:46px; }
+  #hud-siren { left:270px; width:110px; top:46px; line-height:32px; }
+
+  .hud-label{ font-size:10px; line-height:10px; }
+  .hud-value{ font-size:18px; line-height:18px; }
+  #hud-pos .hud-value{ font-size:18px; line-height:18px; }
+  #hud-time .hud-value{ font-size:18px; line-height:18px; }
+  #hud-money .hud-value{ font-size:18px; line-height:18px; }
+  #hud-speed .hud-label{ display:none; }
+  #hud-speed .hud-value{ font-size:18px; line-height:18px; }
+  #hud-speed .hud-unit{ font-size:10px; letter-spacing:.12em; }
+  #hud-heat .hud-label{ display:none; }
+  #hud-heat .heat-dots{ margin-top:12px; }
+  #hud-hp .hud-label{ display:inline-block; }
+  #hud-hp .hud-label{ width:20px; flex:0 0 20px; }
+  #hud-hp .hpbar{ width:72px; height:12px; flex:0 0 72px; margin-right:0; }
+  #hud-hp-num{ font-size:10px; letter-spacing:0; }
+  .siren-txt{ font-size:10px; letter-spacing:.04em; }
+  .heat-dot{ width:6px; height:6px; margin-right:2px; }
+
+  #toast{ top:96px; }
+
+  /* 触控：上沿 y=640（必须 > 玩家盒底 597） */
+  #touch{ top:640px; }
+  #stage[data-scene="race"] #touch{ display:block; }
+  .touch-btn[data-act="left"]   { left:14px;  top:106px; width:84px; height:84px; }
+  .touch-btn[data-act="right"]  { left:106px; top:106px; width:84px; height:84px; }
+  .touch-btn[data-act="brake"]  { left:204px; top:118px; width:68px; height:68px; }
+  .touch-btn[data-act="gas"]    { left:284px; top:98px;  width:92px; height:92px; }
+  .touch-btn[data-act="punchL"] { left:120px; top:8px;   width:64px; height:64px; }
+  .touch-btn[data-act="kick"]   { left:192px; top:0;     width:72px; height:72px; }
+  .touch-btn[data-act="punchR"] { left:266px; top:8px;   width:64px; height:64px; }
+  .touch-btn[data-act="pause"]  { left:336px; top:0;     width:48px; height:48px; }
+
+  /* 标题页（竖屏） */
+  .logo{ top:146px; font-size:40px; line-height:48px; }
+  .subtitle{ top:204px; font-size:10px; line-height:14px; letter-spacing:.18em; }
+  #title-money{ left:0; right:0; top:118px; text-align:center; font-size:18px; }
+  .menu-col{ top:260px; width:300px; gap:12px; }
+  .menu-col .btn{ height:56px; min-height:56px; font-size:16px; }
+  .footnote{ top:754px; font-size:11px; line-height:20px; letter-spacing:.06em; white-space:normal; }
+  .footnote span{ display:block; }
+
+  /* 车库页（竖屏） */
+  #garage-panel{ width:374px; height:700px; padding:14px 10px; }
+  .panel-head{ left:12px; right:12px; top:20px; height:34px; }
+  .panel-title{ font-size:24px; line-height:28px; }
+  #garage-money{ font-size:16px; }
+  #shop-rows{ left:9px; right:9px; top:58px; gap:10px; }
+  .row{ height:96px; padding:0 8px; gap:8px; }
+  .row-icon{ flex:0 0 40px; width:40px; height:40px; font-size:20px; line-height:40px; }
+  .row-main{ gap:4px; }
+  .row-line{ gap:8px; }
+  .row-name{ font-size:18px; line-height:20px; }
+  .pip{ width:12px; height:12px; }
+  .row-effect{ font-size:11px; line-height:13px; white-space:normal; }
+  .row-buy{ flex:0 0 96px; width:96px; height:40px; min-height:40px; font-size:14px; padding:0 2px; }
+  .panel-foot{ left:12px; right:12px; bottom:16px; height:52px; }
+  .back-btn{ width:120px; height:52px; font-size:16px; }
+  .foot-hint{ font-size:11px; }
+}
+
+/* ============ 横屏触控（844×390 兼容档） ============ */
+@media (orientation:landscape) and (max-height:480px){
+  #hud{ height:44px; }
+  .hud-item{ top:4px; height:36px; }
+  #hud-pos   { left:8px;   width:60px;  }
+  #hud-time  { left:74px;  width:104px; }
+  #hud-hp    { left:184px; width:172px; }
+  #hud-money { left:362px; width:96px;  }
+  #hud-siren { left:464px; width:150px; }
+  #hud-heat  { left:620px; width:50px;  }
+  #hud-speed { left:736px; width:100px; }
+
+  .hud-label{ font-size:10px; line-height:10px; }
+  .hud-value{ font-size:18px; line-height:18px; }
+  #hud-pos .hud-value{ font-size:18px; line-height:18px; }
+  #hud-time .hud-value{ font-size:18px; line-height:18px; }
+  #hud-money .hud-value{ font-size:18px; line-height:18px; }
+  #hud-speed .hud-label{ display:none; }
+  #hud-speed .hud-value{ font-size:18px; line-height:18px; }
+  #hud-speed .hud-unit{ font-size:10px; letter-spacing:.12em; }
+  #hud-heat .hud-label{ display:none; }
+  #hud-heat .heat-dots{ margin-top:14px; }
+  #hud-hp .hpbar{ width:90px; height:12px; margin-right:4px; }
+  #hud-hp-num{ font-size:10px; }
+  .siren-txt{ font-size:10px; letter-spacing:.04em; }
+  #hud-siren{ line-height:36px; }
+
+  #toast{ top:52px; }
+
+  #touch{ top:312px; }
+  #stage[data-scene="race"] #touch{ display:block; }
+  .touch-btn{ font-size:16px; }
+  .touch-btn[data-act="left"]   { left:14px;  top:2px;  width:64px; height:64px; }
+  .touch-btn[data-act="right"]  { left:86px;  top:2px;  width:64px; height:64px; }
+  .touch-btn[data-act="brake"]  { left:158px; top:2px;  width:64px; height:64px; }
+  .touch-btn[data-act="punchL"] { left:236px; top:6px;  width:64px; height:64px; }
+  .touch-btn[data-act="kick"]   { left:308px; top:0;    width:64px; height:64px; }
+  .touch-btn[data-act="punchR"] { left:380px; top:6px;  width:64px; height:64px; }
+  .touch-btn[data-act="pause"]  { left:708px; top:0;    width:48px; height:48px; }
+  .touch-btn[data-act="gas"]    { left:766px; top:2px;  width:64px; height:64px; }
+
+  /* 标题页（横屏） */
+  .logo{ top:24px; font-size:48px; line-height:54px; }
+  .subtitle{ top:84px; font-size:11px; }
+  #title-money{ top:14px; right:20px; font-size:16px; }
+  .menu-col{ top:120px; width:260px; gap:8px; }
+  .menu-col .btn{ height:44px; min-height:44px; font-size:14px; }
+  .footnote{ top:358px; font-size:10px; }
+
+  /* 车库页（横屏） */
+  #garage-panel{ width:760px; height:360px; padding:12px 16px; }
+  .panel-head{ left:16px; right:16px; top:10px; height:30px; }
+  .panel-title{ font-size:22px; line-height:26px; }
+  #garage-money{ font-size:14px; }
+  #shop-rows{ left:16px; right:16px; top:48px; gap:6px; }
+  .row{ height:56px; padding:0 8px; gap:8px; }
+  .row-icon{ flex:0 0 36px; width:36px; height:36px; font-size:18px; line-height:36px; }
+  .row-name{ font-size:16px; line-height:18px; }
+  .row-effect{ font-size:10px; line-height:12px; }
+  .pip{ width:10px; height:10px; }
+  .row-buy{ flex:0 0 110px; width:110px; height:34px; min-height:34px; font-size:12px; }
+  .panel-foot{ left:16px; right:16px; bottom:8px; height:36px; }
+  .back-btn{ width:110px; height:36px; font-size:13px; }
+  .foot-hint{ font-size:10px; }
+}

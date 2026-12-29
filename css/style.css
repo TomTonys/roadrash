@@ -1,0 +1,295 @@
+/* 《暴力摩托》样式 — 照 UI_BASELINE.md §2色板 / §3字号 / §6 HUD / §7 触控 / §8 面板
+   禁止：渐变 / 毛玻璃 / 非 0 圆角 / 柔光阴影 / 外链字体图片 / 圆角胶囊 */
+:root{
+  --ink0:#0b0716; --ink1:#17111f; --ink2:#2c2338; --paper:#f5efdf;
+  --gold:#ffd23f; --red:#e63946; --blue:#3b7dd8; --green:#38b24a; --orange:#f28c28;
+  --purple:#8e44ad; --cyan:#57d6e6;
+  --roadA:#45454f; --roadB:#3a3a43; --rumbleA:#d24a3a; --rumbleB:#f0e7d2; --lane:#f0e7d2;
+  --grassA:#2f7a3e; --grassB:#276a35; --dirtA:#a4672f; --dirtB:#8a5526;
+  --nightA:#141a33; --nightB:#1c2441;
+  --policeBody:#f5efdf; --policeBlue:#1b3fa0; --policeLight:#ff2a2a;
+  --font: "Courier New", Courier, "Lucida Console", Menlo, Consolas, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", monospace;
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; width:100%; height:100%; background:var(--ink0); color:var(--paper); overflow:hidden;
+  font-family:var(--font); font-weight:700; font-variant-numeric:tabular-nums; -webkit-font-smoothing:none; }
+button{ font-family:var(--font); font-weight:700; }
+[hidden]{ display:none !important; }
+#stage{ position:fixed; left:0; top:0; width:100vw; height:100vh; overflow:hidden; background:var(--ink0);
+  font-family:var(--font); font-weight:700; font-variant-numeric:tabular-nums; -webkit-font-smoothing:none; }
+#game{ position:absolute; left:0; top:0; width:100%; height:100%; display:block; image-rendering:pixelated; image-rendering:crisp-edges; }
+
+/* ---------- HUD（1280×720 桌面：单元逐个绝对定位，不用 flex 排版） ---------- */
+#hud{ position:absolute; left:0; right:0; top:0; height:56px; background:var(--ink0);
+  border-bottom:3px solid var(--gold); color:var(--paper); display:none; overflow:hidden; }
+#stage[data-scene="race"] #hud{ display:block; }
+.hud-item{ position:absolute; top:10px; height:36px; }
+#hud-pos{ left:16px; width:90px; } #hud-time{ left:116px; width:128px; } #hud-hp{ left:254px; width:240px; }
+#hud-money{ left:504px; width:130px; } #hud-siren{ left:644px; width:226px; } #hud-heat{ left:880px; width:70px; }
+#hud-speed{ left:1104px; width:160px; text-align:right; }
+.hud-label{ display:block; font-size:11px; line-height:12px; letter-spacing:.12em; color:var(--gold);
+  white-space:nowrap; text-shadow:2px 2px 0 var(--ink0); }
+.hud-value{ display:block; font-size:22px; line-height:22px; color:var(--paper); white-space:nowrap;
+  font-variant-numeric:tabular-nums; text-shadow:3px 3px 0 var(--ink0); }
+.hud-unit{ font-size:11px; letter-spacing:.12em; color:var(--paper); white-space:nowrap; text-shadow:2px 2px 0 var(--ink0); }
+#hud-pos .hud-value{ font-size:24px; line-height:24px; color:var(--gold); }
+#hud-money .hud-value{ font-size:22px; line-height:22px; color:var(--gold); }
+#hud-hp .hpbar{ display:inline-block; vertical-align:middle; position:relative; width:160px; height:14px;
+  background:var(--ink2); border:2px solid var(--paper); margin-right:6px; }
+#hud-hp-fill{ position:absolute; left:0; top:0; bottom:0; width:100%; background:var(--green); }
+#hud-hp-fill.is-low{ background:var(--red); }
+#hud-hp-num{ display:inline-block; vertical-align:middle; font-size:11px; letter-spacing:.04em; color:var(--paper);
+  white-space:nowrap; text-shadow:2px 2px 0 var(--ink0); }
+#hud-siren{ line-height:36px; }
+.siren-txt{ font-size:11px; letter-spacing:.12em; white-space:nowrap; color:var(--red); text-shadow:2px 2px 0 var(--ink0);
+  animation:siren-blink .5s step-end infinite; }
+@keyframes siren-blink{ 0%{ opacity:1; } 50%{ opacity:.35; } 100%{ opacity:1; } }
+#hud-heat .heat-dots{ display:block; margin-top:6px; }
+.heat-dot{ display:inline-block; width:6px; height:6px; background:var(--gold); margin-right:2px; }
+#hud-speed .hud-label{ display:inline-block; vertical-align:baseline; margin-right:4px; }
+#hud-speed .hud-value{ display:inline; font-size:28px; line-height:28px; }
+#hud-speed .hud-unit{ display:inline; margin-left:4px; }
+
+/* ---------- 倒计时 / toast ---------- */
+#countdown{ position:absolute; left:50%; top:36%; transform:translate(-50%,-50%); font-size:120px; line-height:120px;
+  color:var(--gold); text-shadow:6px 6px 0 var(--ink0); white-space:nowrap; }
+#countdown.is-go{ color:var(--green); }
+#toast{ position:absolute; top:64px; left:50%; transform:translateX(-50%); }
+.toast{ background:var(--ink0); border:3px solid var(--gold); color:var(--gold); padding:6px 14px; font-size:14px;
+  letter-spacing:.04em; box-shadow:4px 4px 0 rgba(0,0,0,.5); white-space:nowrap; }
+
+/* ---------- 覆盖层 / 面板 / 按钮 ---------- */
+.overlay{ position:absolute; left:0; top:0; right:0; bottom:0; display:flex; align-items:center; justify-content:center;
+  background:rgba(11,7,22,.45); }
+.overlay--clear{ background:transparent; }
+.overlay--dim{ background:rgba(11,7,22,.78); }
+.panel{ position:relative; background:rgba(11,7,22,.86); border:3px solid var(--gold);
+  box-shadow:8px 8px 0 rgba(0,0,0,.5); border-radius:0; padding:20px 24px; }
+.panel-title{ font-size:32px; line-height:36px; letter-spacing:.04em; color:var(--gold); text-shadow:3px 3px 0 var(--ink0); }
+.panel-money{ font-size:18px; line-height:22px; letter-spacing:.04em; color:var(--gold);
+  text-shadow:2px 2px 0 var(--ink0); white-space:nowrap; }
+.panel-head{ position:absolute; left:24px; right:24px; top:20px; height:40px;
+  display:flex; align-items:center; justify-content:space-between; }
+.panel-foot{ position:absolute; left:24px; right:24px; bottom:16px; height:48px; display:flex; align-items:center; }
+.foot-row{ gap:10px; }
+.foot-row--split{ justify-content:space-between; }
+.foot-hint{ font-size:12px; letter-spacing:.04em; color:var(--paper); white-space:nowrap; }
+.btn{ display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 22px; font:700 16px var(--font);
+  letter-spacing:.04em; color:var(--paper); background:var(--ink1); border:3px solid var(--paper);
+  box-shadow:4px 4px 0 var(--ink0); border-radius:0; text-decoration:none; text-align:center; cursor:pointer; white-space:nowrap; }
+.btn--primary{ background:var(--gold); color:var(--ink0); border-color:var(--ink0); }
+.btn[disabled], .btn:disabled{ opacity:.45; box-shadow:none; transform:translate(4px,4px); cursor:default; }
+.btn.is-focus{ outline:3px solid var(--gold); outline-offset:2px; }
+
+/* ---------- 标题页 ---------- */
+#scene-title{ display:block; background:transparent; }
+#title-money{ position:absolute; right:30px; top:20px; font-size:18px; line-height:22px; letter-spacing:.04em;
+  color:var(--gold); text-shadow:2px 2px 0 var(--ink0); white-space:nowrap; }
+.logo{ position:absolute; left:0; right:0; top:128px; text-align:center; font-size:72px; line-height:80px;
+  letter-spacing:.04em; color:var(--gold); text-shadow:5px 5px 0 var(--ink0); white-space:nowrap; }
+.subtitle{ position:absolute; left:0; right:0; top:232px; text-align:center; font-size:12px; line-height:16px;
+  letter-spacing:.18em; color:var(--paper); text-shadow:2px 2px 0 var(--ink0); white-space:nowrap; }
+.menu-col{ position:absolute; left:50%; top:300px; transform:translateX(-50%); width:300px;
+  display:flex; flex-direction:column; gap:10px; }
+.menu-col .btn{ width:100%; height:52px; min-height:52px; }
+.footnote{ position:absolute; left:0; right:0; top:668px; text-align:center; font-size:12px; line-height:18px;
+  letter-spacing:.12em; color:var(--paper); text-shadow:2px 2px 0 var(--ink0); white-space:nowrap; }
+#reset-confirm{ position:absolute; left:50%; top:566px; transform:translateX(-50%); font-size:14px; line-height:20px;
+  color:var(--red); text-shadow:2px 2px 0 var(--ink0); white-space:nowrap; }
+
+/* ---------- 选赛道 ---------- */
+#select-panel{ width:1040px; height:560px; padding:0; }
+#track-cards{ position:absolute; left:20px; right:20px; top:80px; display:flex; gap:20px; }
+.card{ position:relative; width:300px; height:380px; background:var(--ink1); border:3px solid var(--ink2); padding:14px; }
+.card.is-selected{ border-color:var(--gold); transform:translate(-4px,-4px); box-shadow:6px 6px 0 var(--ink0); }
+.card-line{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+.card-name{ font-size:26px; line-height:32px; color:var(--paper); white-space:nowrap; }
+.card-en{ font-size:11px; line-height:16px; letter-spacing:.12em; color:var(--gold); white-space:nowrap; }
+.card-stars{ font-size:18px; line-height:22px; color:var(--gold); white-space:nowrap; }
+.card-len{ font-size:14px; line-height:22px; color:var(--paper); white-space:nowrap; }
+.card-prize{ font-size:14px; line-height:22px; color:var(--gold); white-space:nowrap; }
+.card-best{ font-size:12px; line-height:18px; color:var(--paper); white-space:nowrap; }
+.card-lock{ position:absolute; left:0; top:0; right:0; bottom:0; background:rgba(11,7,22,.78);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 12px; }
+.lock-tag{ font-size:20px; line-height:26px; color:var(--red); }
+.lock-txt{ font-size:12px; line-height:16px; color:var(--paper); }
+#btn-start{ width:200px; }
+
+/* ---------- 车库 ---------- */
+#garage-panel{ width:900px; height:580px; }
+#shop-rows{ position:absolute; left:24px; right:24px; top:77px; display:flex; flex-direction:column; gap:10px; }
+.row{ height:76px; background:var(--ink1); border-left:4px solid var(--gold); display:flex; align-items:center;
+  gap:14px; padding:0 14px; }
+.row--engine{ border-left-color:var(--gold); } .row--tires{ border-left-color:var(--cyan); } .row--armor{ border-left-color:var(--green); } .row--weapon{ border-left-color:var(--red); }
+.row-icon{ flex:0 0 48px; width:48px; height:48px; background:var(--ink2); color:var(--paper);
+  font-size:24px; line-height:48px; text-align:center; }
+.row-main{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:5px; }
+.row-line{ display:flex; align-items:center; gap:12px; }
+.row-name{ font-size:20px; line-height:22px; letter-spacing:.04em; color:var(--paper); white-space:nowrap; }
+.pips{ display:inline-flex; gap:4px; align-items:center; }
+.pip{ display:inline-block; width:14px; height:14px; background:var(--ink2); border:1px solid var(--paper); }
+.pip.is-on{ background:var(--gold); }
+.row-effect{ font-size:12px; line-height:15px; letter-spacing:.04em; color:var(--paper); white-space:nowrap; }
+.row-buy{ flex:0 0 150px; width:150px; height:44px; min-height:44px; padding:0 8px; font-size:16px; white-space:nowrap; }
+.back-btn{ width:160px; }
+
+/* ---------- 结算 ---------- */
+#result-panel{ width:560px; height:480px; padding:18px 24px; }
+#result-body{ position:absolute; left:24px; right:24px; top:16px; bottom:76px; }
+.result-title{ font-size:44px; line-height:50px; text-align:center; color:var(--gold); text-shadow:3px 3px 0 var(--ink0); }
+.result-title.is-bad{ color:var(--red); }
+.result-sub{ font-size:13px; line-height:18px; text-align:center; letter-spacing:.12em; color:var(--paper); margin-bottom:8px; }
+.result-row{ display:flex; justify-content:space-between; font-size:16px; padding:6px 0; border-bottom:1px dotted var(--ink2); }
+.result-row .rv.is-bad{ color:var(--red); }
+.result-total{ font-size:20px; line-height:26px; text-align:center; color:var(--paper); margin-top:8px; }
+.result-total--sum{ color:var(--gold); }
+#result-panel .btn{ min-height:48px; }
+#result-panel .btn--primary{ width:190px; }
+
+/* ---------- 暂停 ---------- */
+#pause-panel{ width:320px; height:320px; display:flex; flex-direction:column; align-items:center; gap:12px; padding:18px; }
+.pause-title{ font-size:32px; line-height:38px; letter-spacing:.04em; color:var(--gold); text-shadow:3px 3px 0 var(--ink0); }
+#pause-panel .btn{ width:240px; height:52px; min-height:52px; }
+.pause-hint{ font-size:12px; line-height:16px; letter-spacing:.12em; color:var(--paper); }
+
+/* ---------- 触控区（#touch 只是按钮区盒子：竖屏上沿 640 / 横屏 312） ---------- */
+#touch{ position:absolute; left:0; right:0; bottom:14px; display:none; pointer-events:none; }
+.touch-btn{ position:absolute; padding:0; pointer-events:auto; border-radius:0; border:3px solid var(--paper);
+  background:rgba(23,17,31,.90); color:var(--paper); font:700 16px var(--font); box-shadow:3px 3px 0 var(--ink0);
+  touch-action:none; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; line-height:1; }
+.touch-btn.is-down, .touch-btn:active{ background:var(--gold); color:var(--ink0); transform:translate(2px,2px);
+  box-shadow:1px 1px 0 var(--ink0); }
+.touch-btn[data-act="left"], .touch-btn[data-act="right"]{ font-size:22px; }
+.touch-btn[data-act="gas"], .touch-btn[data-act="brake"], .touch-btn[data-act="kick"]{ font-size:18px; }
+.touch-btn[data-act="punchL"], .touch-btn[data-act="punchR"]{ font-size:14px; }
+.touch-btn[data-act="pause"]{ font-size:20px; }
+@media (pointer:coarse), (max-width:860px){
+  #stage[data-scene="race"] #touch{ display:block; }
+}
+
+/* ============ 竖屏（390×844 档）：HUD 两行 / 触控 8 键 ============ */
+@media (max-width:860px) and (orientation:portrait){
+  #hud{ height:88px; }
+  .hud-item{ top:6px; height:32px; }
+  #hud-pos{ left:10px; width:64px; } #hud-hp{ left:80px; width:150px; display:flex; align-items:center; gap:6px; }
+  #hud-money{ left:236px; width:144px; } #hud-time{ left:10px; width:120px; top:46px; }
+  #hud-speed{ left:136px; width:80px; top:46px; text-align:left; } #hud-heat{ left:226px; width:40px; top:46px; }
+  #hud-siren{ left:270px; width:110px; top:46px; line-height:32px; }
+  .hud-label{ font-size:10px; line-height:10px; } .hud-value{ font-size:18px; line-height:18px; }
+  #hud-pos .hud-value, #hud-time .hud-value, #hud-money .hud-value, #hud-speed .hud-value{ font-size:18px; line-height:18px; }
+  #hud-speed .hud-label, #hud-heat .hud-label{ display:none; }
+  #hud-speed .hud-unit{ font-size:10px; letter-spacing:.12em; }
+  #hud-heat .heat-dots{ margin-top:12px; }
+  #hud-hp .hud-label{ width:20px; flex:0 0 20px; letter-spacing:0; overflow:hidden; }
+  #hud-hp .hpbar{ width:72px; height:12px; flex:0 0 72px; margin-right:0; }
+  #hud-hp-num{ font-size:10px; letter-spacing:0; }
+  .siren-txt{ font-size:10px; letter-spacing:.04em; }
+  #toast{ top:96px; }
+  #countdown{ font-size:96px; line-height:96px; }
+
+  #touch{ top:640px; }
+  .touch-btn[data-act="left"]{ left:14px; top:106px; width:84px; height:84px; } .touch-btn[data-act="right"]{ left:106px; top:106px; width:84px; height:84px; }
+  .touch-btn[data-act="brake"]{ left:204px; top:118px; width:68px; height:68px; } .touch-btn[data-act="gas"]{ left:284px; top:98px; width:92px; height:92px; }
+  .touch-btn[data-act="punchL"]{ left:120px; top:8px; width:64px; height:64px; } .touch-btn[data-act="kick"]{ left:192px; top:0; width:72px; height:72px; }
+  .touch-btn[data-act="punchR"]{ left:266px; top:8px; width:64px; height:64px; } .touch-btn[data-act="pause"]{ left:336px; top:0; width:48px; height:48px; }
+
+  .logo{ top:146px; font-size:40px; line-height:48px; }
+  .subtitle{ top:206px; font-size:10px; line-height:14px; }
+  #title-money{ left:0; right:0; top:118px; text-align:center; font-size:18px; }
+  .menu-col{ top:260px; width:300px; gap:12px; }
+  .menu-col .btn{ height:56px; min-height:56px; }
+  #reset-confirm{ top:534px; font-size:13px; }
+  .footnote{ top:752px; font-size:11px; line-height:20px; letter-spacing:.06em; white-space:normal; padding:0 10px; }
+
+  .panel{ padding:16px 12px; }
+  .panel-title{ font-size:24px; line-height:28px; } .panel-money{ font-size:16px; }
+  .panel-head{ left:12px; right:12px; top:16px; height:34px; }
+  .panel-foot{ left:12px; right:12px; bottom:14px; height:52px; }
+  .foot-row{ gap:8px; } .foot-hint{ font-size:11px; }
+  #select-panel{ width:374px; height:760px; padding:0; }
+  #track-cards{ left:12px; right:12px; top:108px; flex-direction:column; gap:10px; }
+  .card{ width:auto; height:112px; padding:8px 10px; }
+  .card-name{ display:inline; font-size:20px; line-height:26px; margin-right:8px; } .card-stars{ display:inline; font-size:14px; line-height:20px; }
+  .card-en{ display:none; } .card-len{ display:inline; font-size:14px; line-height:20px; } .card-prize{ display:inline; font-size:14px; line-height:20px; }
+  .card-prize::before{ content:" · "; } .card-best{ font-size:11px; line-height:16px; } .card-line{ display:block; }
+  #select-panel .panel-foot{ bottom:12px; }
+  #select-panel .btn{ height:52px; min-height:52px; }
+  #btn-start{ width:150px; } #select-panel .foot-row .btn:not(#btn-start):nth-of-type(2){ width:100px; }
+  #select-panel .foot-row .btn[data-action="select:back"]{ width:80px; }
+
+  #garage-panel{ width:374px; height:700px; padding:14px 10px; }
+  #shop-rows{ left:9px; right:9px; top:58px; gap:10px; }
+  .row{ height:96px; padding:0 8px; gap:8px; }
+  .row-icon{ flex:0 0 40px; width:40px; height:40px; font-size:20px; line-height:40px; }
+  .row-main{ gap:4px; } .row-line{ gap:8px; }
+  .row-name{ font-size:18px; line-height:20px; } .pip{ width:12px; height:12px; }
+  .row-effect{ font-size:11px; line-height:13px; white-space:normal; }
+  .row-buy{ flex:0 0 96px; width:96px; height:40px; min-height:40px; font-size:14px; padding:0 2px; }
+  .back-btn{ width:120px; }
+
+  #result-panel{ width:366px; height:590px; padding:16px 14px; }
+  #result-body{ left:14px; right:14px; top:14px; bottom:78px; }
+  .result-title{ font-size:36px; line-height:42px; } .result-row{ font-size:14px; padding:5px 0; } .result-total{ font-size:18px; line-height:22px; }
+  #result-panel .panel-foot{ left:14px; right:14px; bottom:14px; }
+  #result-panel .btn{ width:110px; min-width:110px; height:52px; min-height:52px; padding:0 6px; }
+  #pause-panel{ width:320px; height:360px; }
+}
+
+/* ============ 横屏触控（844×390 兼容档） ============ */
+@media (orientation:landscape) and (max-height:480px){
+  #hud{ height:44px; }
+  .hud-item{ top:4px; height:36px; }
+  #hud-pos{ left:8px; width:60px; } #hud-time{ left:74px; width:104px; } #hud-hp{ left:184px; width:172px; }
+  #hud-money{ left:362px; width:96px; } #hud-siren{ left:464px; width:150px; } #hud-heat{ left:620px; width:50px; }
+  #hud-speed{ left:736px; width:100px; }
+  .hud-label{ font-size:10px; line-height:10px; } .hud-value{ font-size:18px; line-height:18px; }
+  #hud-pos .hud-value, #hud-time .hud-value, #hud-money .hud-value, #hud-speed .hud-value{ font-size:18px; line-height:18px; }
+  #hud-speed .hud-label, #hud-heat .hud-label{ display:none; }
+  #hud-speed .hud-unit{ font-size:10px; letter-spacing:.12em; }
+  #hud-heat .heat-dots{ margin-top:14px; }
+  #hud-hp .hpbar{ width:90px; height:12px; margin-right:4px; }
+  #hud-hp-num{ font-size:10px; letter-spacing:0; }
+  .siren-txt{ font-size:10px; letter-spacing:.04em; }
+  #hud-siren{ line-height:36px; }
+  #toast{ top:52px; }
+  #countdown{ font-size:96px; line-height:96px; }
+
+  #touch{ top:312px; }
+  .touch-btn[data-act="left"]{ left:14px; top:2px; width:64px; height:64px; } .touch-btn[data-act="right"]{ left:86px; top:2px; width:64px; height:64px; }
+  .touch-btn[data-act="brake"]{ left:158px; top:2px; width:64px; height:64px; } .touch-btn[data-act="punchL"]{ left:236px; top:6px; width:64px; height:64px; }
+  .touch-btn[data-act="kick"]{ left:308px; top:0; width:64px; height:64px; } .touch-btn[data-act="punchR"]{ left:380px; top:6px; width:64px; height:64px; }
+  .touch-btn[data-act="pause"]{ left:708px; top:0; width:48px; height:48px; } .touch-btn[data-act="gas"]{ left:766px; top:2px; width:64px; height:64px; }
+
+  .logo{ top:24px; font-size:48px; line-height:54px; }
+  .subtitle{ top:84px; font-size:11px; }
+  #title-money{ top:14px; right:20px; font-size:16px; }
+  .menu-col{ top:120px; width:260px; gap:8px; }
+  .menu-col .btn{ height:44px; min-height:44px; font-size:14px; }
+  #reset-confirm{ top:250px; }
+  .footnote{ top:358px; font-size:10px; }
+  #select-panel{ width:760px; height:330px; padding:0; }
+  #track-cards{ left:14px; right:14px; top:52px; gap:10px; }
+  .card{ width:240px; height:196px; padding:8px 10px; }
+  .card-name{ font-size:18px; line-height:24px; } .card-prize{ font-size:12px; line-height:16px; } .card-best{ font-size:11px; line-height:15px; }
+  .card-len{ font-size:12px; line-height:16px; } .card-stars{ font-size:14px; line-height:18px; } .card-en{ font-size:10px; line-height:14px; }
+  #select-panel .panel-foot{ bottom:8px; height:44px; }
+  #select-panel .btn{ height:44px; min-height:44px; font-size:14px; padding:0 10px; }
+  #btn-start{ width:120px; }
+  #garage-panel{ width:760px; height:360px; padding:12px 16px; }
+  #shop-rows{ left:16px; right:16px; top:48px; gap:6px; }
+  .row{ height:56px; padding:0 8px; gap:8px; }
+  .row-icon{ flex:0 0 36px; width:36px; height:36px; font-size:18px; line-height:36px; }
+  .row-name{ font-size:16px; line-height:18px; } .row-effect{ font-size:10px; line-height:12px; }
+  .pip{ width:10px; height:10px; }
+  .row-buy{ flex:0 0 110px; width:110px; height:34px; min-height:34px; font-size:12px; }
+  .back-btn{ width:110px; }
+  #result-panel{ width:520px; height:340px; padding:12px 16px; }
+  #result-body{ left:16px; right:16px; top:10px; bottom:60px; }
+  .result-title{ font-size:30px; line-height:34px; } .result-row{ font-size:13px; padding:3px 0; }
+  .result-total{ font-size:16px; line-height:20px; margin-top:4px; }
+  #result-panel .panel-foot{ left:16px; right:16px; bottom:8px; height:44px; }
+  #result-panel .btn{ height:44px; min-height:44px; font-size:14px; padding:0 10px; }
+  #pause-panel{ width:320px; height:300px; gap:8px; padding:12px; }
+  #pause-panel .btn{ height:44px; min-height:44px; }
+  .pause-title{ font-size:26px; line-height:30px; }
+}

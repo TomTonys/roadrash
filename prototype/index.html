@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>暴力摩托 · 静态高保真原型（ui-prototype）</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage" data-scene="title">
+
+  <!-- ① Canvas 层：天空色带 / 远景剪影 / 透视公路 / 像素骑手（全部 fillRect 拼块） -->
+  <canvas id="game"></canvas>
+
+  <!-- ② HUD（仅 race 场景显示；7 个单元绝对定位，坐标见 UI_BASELINE §6） -->
+  <div id="hud">
+    <div class="hud-item" id="hud-pos">
+      <span class="hud-label">名次</span>
+      <span class="hud-value">3/8</span>
+    </div>
+    <div class="hud-item" id="hud-time">
+      <span class="hud-label">时间</span>
+      <span class="hud-value">01:23.4</span>
+    </div>
+    <div class="hud-item" id="hud-hp">
+      <span class="hud-label">耐久</span>
+      <span class="hpbar"><span id="hud-hp-fill"></span></span>
+      <span id="hud-hp-num">62/100</span>
+    </div>
+    <div class="hud-item" id="hud-money">
+      <span class="hud-label">金钱</span>
+      <span class="hud-value">$1,200</span>
+    </div>
+    <div class="hud-item" id="hud-siren">
+      <span class="siren-txt">▲ 警笛 追捕中</span>
+    </div>
+    <div class="hud-item" id="hud-heat">
+      <span class="hud-label">通缉</span>
+      <span class="heat-dots"><span class="heat-dot"></span><span class="heat-dot"></span></span>
+    </div>
+    <div class="hud-item" id="hud-speed">
+      <span class="hud-label">速度</span>
+      <span class="hud-value">183</span><span class="hud-unit">km/h</span>
+    </div>
+  </div>
+
+  <!-- toast（占位：静止展示组件样式，真实实现由 ui.js 动态增删） -->
+  <div id="toast"><div class="toast">击倒对手 +$120</div></div>
+
+  <!-- ③ 标题页（覆盖层仅文字/按钮，背景是 Canvas 海岸公路） -->
+  <div class="overlay overlay--clear" id="scene-title">
+    <div id="title-money">金币 $1,200</div>
+    <div class="logo">暴力摩托</div>
+    <div class="subtitle">ROAD RASH · 16-BIT STREET RACING</div>
+    <div class="menu-col">
+      <a class="btn btn--primary" href="?screen=race">开始生涯</a>
+      <a class="btn" href="?screen=shop">车库商店</a>
+      <button class="btn" type="button">静音：关</button>
+      <button class="btn" type="button">重置存档</button>
+    </div>
+    <div class="footnote">
+      <span>W/↑ 油门 · S/↓ 刹车 · A/D 转向 · </span>
+      <span>J/K 出拳 · L 踢 · P 暂停</span>
+    </div>
+  </div>
+
+  <!-- ④ 车库（商店）页：4 行升级 + 金币 + 返回 -->
+  <div class="overlay" id="scene-shop">
+    <div class="panel" id="garage-panel">
+      <div class="panel-head">
+        <div class="panel-title">车库</div>
+        <div id="garage-money">金币 $1,200</div>
+      </div>
+      <div id="shop-rows">
+
+        <div class="row" style="border-left-color: var(--gold)">
+          <div class="row-icon">引</div>
+          <div class="row-main">
+            <div class="row-line">
+              <span class="row-name">引擎</span>
+              <span class="pips"><span class="pip"></span><span class="pip"></span><span class="pip"></span></span>
+            </div>
+            <div class="row-effect">下一级：极速 +20 km/h · 加速 +4 km/h/s</div>
+          </div>
+          <button class="btn row-buy" type="button">升级 $600</button>
+        </div>
+
+        <div class="row" style="border-left-color: var(--cyan)">
+          <div class="row-icon">胎</div>
+          <div class="row-main">
+            <div class="row-line">
+              <span class="row-name">轮胎</span>
+              <span class="pips"><span class="pip is-on"></span><span class="pip is-on"></span><span class="pip"></span></span>
+            </div>
+            <div class="row-effect">下一级：转向 +12% · 弯道离心 −12% · 路外限速 +15 km/h</div>
+          </div>
+          <button class="btn row-buy" type="button" disabled>金币不足</button>
+        </div>
+
+        <div class="row" style="border-left-color: var(--green)">
+          <div class="row-icon">甲</div>
+          <div class="row-main">
+            <div class="row-line">
+              <span class="row-name">装甲</span>
+              <span class="pips"><span class="pip is-on"></span><span class="pip is-on"></span><span class="pip is-on"></span></span>
+            </div>
+            <div class="row-effect">已满级：耐久 +75 · 摔车复位 −0.75 s</div>
+          </div>
+          <button class="btn row-buy" type="button" disabled>MAX</button>
+        </div>
+
+        <div class="row" style="border-left-color: var(--red)">
+          <div class="row-icon">拳</div>
+          <div class="row-main">
+            <div class="row-line">
+              <span class="row-name">拳套</span>
+              <span class="pips"><span class="pip"></span><span class="pip"></span><span class="pip"></span></span>
+            </div>
+            <div class="row-effect">下一级：近战伤害 +25%</div>
+          </div>
+          <button class="btn row-buy" type="button">升级 $600</button>
+        </div>
+
+      </div>
+      <div class="panel-foot">
+        <a class="btn back-btn" href="?screen=title">返回</a>
+        <div class="foot-hint">金币不足时按钮置灰</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑤ 触控区（8 个 data-act 按钮；仅 race 场景 + 窄视口/粗指针显示） -->
+  <div id="touch">
+    <button class="touch-btn" type="button" data-act="left">◀</button>
+    <button class="touch-btn" type="button" data-act="right">▶</button>
+    <button class="touch-btn" type="button" data-act="brake">刹</button>
+    <button class="touch-btn" type="button" data-act="gas">油</button>
+    <button class="touch-btn" type="button" data-act="punchL">左拳</button>
+    <button class="touch-btn" type="button" data-act="kick">踢</button>
+    <button class="touch-btn" type="button" data-act="punchR">右拳</button>
+    <button class="touch-btn" type="button" data-act="pause">Ⅱ</button>
+  </div>
+
+  <!-- 诊断（原型自检：?diag=1 时写入 JSON，平时 hidden 不显示、不参与截图） -->
+  <div id="diag" hidden></div>
+
+</div>
+<script src="js/proto.js"></script>
+</body>
+</html>
